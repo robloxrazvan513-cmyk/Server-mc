@@ -1,0 +1,15 @@
+name: HunterNetworkBot
+version: '1.0.0'
+main: ro.servermc.hunterbot.HunterNetworkBot
+api-version: '1.21'
+author: ServerMC
+description: Invulnerable wandering lobby mannequin NPC for Paper 1.21.11.
+commands:
+  hunterbot:
+    description: Controls the HunterNetwork lobby NPC.
+    usage: /hunterbot <spawn|remove|reload>
+    permission: hunterbot.admin
+permissions:
+  hunterbot.admin:
+    description: Allows controlling HunterNetworkBot.
+    default: op

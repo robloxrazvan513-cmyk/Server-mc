@@ -3,11 +3,13 @@ const express = require("express");
 const session = require("express-session");
 const mineflayer = require("mineflayer");
 const path = require("path");
+const crypto = require("crypto");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD;
 const SESSION_SECRET = process.env.SESSION_SECRET;
+const BRIDGE_TOKEN = process.env.BRIDGE_TOKEN || "";
 
 if (!DASHBOARD_PASSWORD || !SESSION_SECRET) {
   console.error("Set DASHBOARD_PASSWORD and SESSION_SECRET in your environment.");
@@ -41,6 +43,7 @@ let lastError = "";
 let joinedAt = null;
 let logs = [];
 let attempts = 0;
+let minecraftHeartbeat = null;
 
 function log(message) {
   const line = { time: new Date().toISOString(), message: String(message).slice(0, 500) };
@@ -53,6 +56,7 @@ function publicState() {
     status, wantedOnline, lastError, joinedAt, attempts,
     config: { ...config },
     players: bot?.players ? Object.keys(bot.players) : [],
+    minecraftHeartbeat,
     logs: logs.slice(-80)
   };
 }
@@ -122,6 +126,32 @@ app.post("/api/logout", requireLogin, (req, res) => {
   req.session.destroy(() => res.json({ ok: true }));
 });
 app.get("/api/state", requireLogin, (_req, res) => res.json(publicState()));
+app.post("/api/minecraft/heartbeat", (req, res) => {
+  if (!BRIDGE_TOKEN) return res.status(503).json({ error: "Bridge token is not configured." });
+  const supplied = String(req.get("x-servermc-token") || "");
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(BRIDGE_TOKEN);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: "Invalid bridge token." });
+  }
+  const body = req.body || {};
+  const onlinePlayers = Number(body.onlinePlayers);
+  const maxPlayers = Number(body.maxPlayers);
+  if (typeof body.online !== "boolean" ||
+      !Number.isInteger(onlinePlayers) || onlinePlayers < 0 || onlinePlayers > 100000 ||
+      !Number.isInteger(maxPlayers) || maxPlayers < 0 || maxPlayers > 100000) {
+    return res.status(400).json({ error: "Invalid heartbeat payload." });
+  }
+  minecraftHeartbeat = {
+    online: body.online,
+    serverName: String(body.serverName || "Minecraft Server").slice(0, 64),
+    version: String(body.version || "Unknown").slice(0, 64),
+    onlinePlayers,
+    maxPlayers,
+    receivedAt: new Date().toISOString()
+  };
+  res.json({ ok: true });
+});
 app.post("/api/config", requireLogin, (req, res) => {
   if (wantedOnline || bot) return res.status(409).json({ error: "Oprește botul înainte să modifici setările." });
   const body = req.body || {};

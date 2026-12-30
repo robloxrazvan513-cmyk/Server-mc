@@ -1,0 +1,6 @@
+name: ServerMCBridge
+version: '${version}'
+main: ro.servermc.bridge.ServerMCBridge
+api-version: '1.20'
+author: ServerMC
+description: Sends authenticated Minecraft server status to the Server-mc dashboard.

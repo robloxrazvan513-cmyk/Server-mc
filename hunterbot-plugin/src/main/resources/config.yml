@@ -1,0 +1,10 @@
+npc:
+  name: "&b&lHunterNetwork_Bot"
+  # Random walk radius around the spawn point.
+  radius: 5
+  # Movement interval in ticks (20 ticks = 1 second).
+  move-interval: 60
+  # Chance per movement cycle to perform a little hop.
+  hop-chance: 0.25
+  # Chance per movement cycle to swing its arms.
+  gesture-chance: 0.30

@@ -36,7 +36,7 @@ public final class ServerMCBridge extends JavaPlugin {
                 .build();
 
         sendHeartbeat(true);
-        Bukkit.getScheduler().runTaskTimerAsynchronously(
+        Bukkit.getScheduler().runTaskTimer(
                 this, () -> sendHeartbeat(true), interval * 20L, interval * 20L
         );
         getLogger().info("ServerMC Bridge enabled. Sending heartbeat every " + interval + " seconds.");

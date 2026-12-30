@@ -52,11 +52,14 @@ function log(message) {
   console.log(line.time, line.message);
 }
 function publicState() {
+  const heartbeat = minecraftHeartbeat && (Date.now() - Date.parse(minecraftHeartbeat.receivedAt) <= 90000)
+    ? minecraftHeartbeat
+    : (minecraftHeartbeat ? { ...minecraftHeartbeat, online: false } : null);
   return {
     status, wantedOnline, lastError, joinedAt, attempts,
     config: { ...config },
     players: bot?.players ? Object.keys(bot.players) : [],
-    minecraftHeartbeat,
+    minecraftHeartbeat: heartbeat,
     logs: logs.slice(-80)
   };
 }

@@ -1,0 +1,9 @@
+# URL of your deployed Server-mc web application. Do not include /api.
+dashboard-url: "https://YOUR-SERVER-MC-APP.example"
+
+# Must exactly match BRIDGE_TOKEN in the web application's environment variables.
+# Keep this secret. Do not share it publicly.
+bridge-token: "CHANGE-ME"
+
+server-name: "HunterNetwork"
+heartbeat-seconds: 30

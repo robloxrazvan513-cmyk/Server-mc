@@ -29,7 +29,7 @@ const config = {
   host: process.env.MC_HOST || "15.235.165.77",
   port: Number(process.env.MC_PORT || 12701),
   username: process.env.BOT_USERNAME || "HunterNetwork_Bot",
-  version: process.env.MC_VERSION || "1.21.11",
+  version: process.env.MC_VERSION || "auto",
   auth: process.env.MC_AUTH || "offline",
   reconnectSeconds: Math.max(5, Number(process.env.RECONNECT_SECONDS || 20))
 };
